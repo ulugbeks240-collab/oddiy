@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kub (Muntazam Geksaedr) — 10-sinf 3D Geometriya Laboratoriyasi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js (r128) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- KaTeX (Matematik formulalar uchun) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070b14;
+            color: #f1f5f9;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.09) 0%, transparent 42%),
+                radial-gradient(circle at 88% 22%, rgba(129, 140, 248, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(52, 211, 153, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.65);
+        }
+        .glass-sub {
+            background: rgba(7, 11, 20, 0.55);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+        }
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #1e293b;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -7px;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+        }
+        canvas {
+            touch-action: none;
+            outline: none;
+        }
+        .katex { font-size: 1.05em; }
+    </style>
+</head>
+<body class="antialiased flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- YUQORI NAVIGATSIYA -->
+    <header class="sticky top-0 z-50 glass-card border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-slate-950 shadow-lg shadow-sky-500/25">
+                    <!-- Kub SVG ikonkasi -->
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                        <line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-extrabold text-base sm:text-lg tracking-tight text-white">STEREOMETRIYA <span class="text-sky-400">10</span></span>
+                    <span class="hidden sm:inline-block ml-2 text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-semibold">10-sinf Geometriya</span>
+                </div>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+                <a href="#lab3d" class="hover:text-sky-400 transition">3D Laboratoriya</a>
+                <a href="#formulas" class="hover:text-sky-400 transition">Formulalar</a>
+                <a href="#calculator" class="hover:text-sky-400 transition">Kalkulyator</a>
+                <a href="#quiz" class="hover:text-sky-400 transition">DTM Testi</a>
+            </nav>
+
+            <a href="#lab3d" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-sky-500/20 hover:opacity-95 transition">
+                3D Modelni Ochish
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- 1. HERO VA INTERAKTIV 3D LABORATORIYA -->
+        <section id="lab3d" class="pt-7 pb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <!-- Hero Sarlavha -->
+            <div class="text-center max-w-3xl mx-auto mb-7">
+                <div class="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1 rounded-full bg-sky-400/10 border border-sky-400/25 text-sky-300 text-xs font-semibold mb-3">
+                    <span>10-sinf Fazoviy Shakllar:</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 font-bold">Kub (Muntazam Geksaedr)</span>
+                </div>
+                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mb-3">
+                    Kub — <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400">Interaktiv 3D Laboratoriya</span>
+                </h1>
+                <p class="text-sm sm:text-base text-slate-300/80 leading-relaxed">
+                    Barcha yoqlari teng kvadratlardan iborat muntazam ko'pyoqlikni 3D muhitda aylantiring, krestsimon 2D yoyilmasini yig'ing, diagonallar, diagonal kesim hamda ichki va tashqi sferalarni jonli tadqiq qiling.
+                </p>
+            </div>
+
+            <!-- 3D Sahna va Boshqaruv Paneli -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+                <!-- Chap tomonda: 3D Canvas (8 ustun) -->
+                <div class="lg:col-span-8 glass-card rounded-3xl overflow-hidden flex flex-col relative min-h-[480px] sm:min-h-[610px]">
+                    <!-- Yuqori holat paneli -->
+                    <div class="absolute top-3.5 left-3.5 right-3.5 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                        <div class="px-3 py-1.5 rounded-xl bg-slate-950/80 text-slate-200 backdrop-blur border border-slate-800 text-xs flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Aylantirish: suring • Masshtab: g'ildirak</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 pointer-events-auto">
+                            <button id="btnToggleWire" onclick="toggleWireframe()" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-sky-400/30 text-xs font-semibold transition">
+                                Shaffof (Wireframe): OFF
+                            </button>
+                            <button id="btnToggleAuto" onclick="toggleAutoRotate()" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-400/30 text-xs font-semibold transition">
+                                Avto-aylanish: ON
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Three.js 3D Sahna konteyneri -->
+                    <div id="canvasContainer" class="w-full h-full flex-grow relative cursor-grab active:cursor-grabbing"></div>
+
+                    <!-- Pastki Slayderlar Paneli (Qirra 'a' va 2D Yoyilma) -->
+                    <div class="p-4 sm:p-5 bg-slate-950/85 border-t border-slate-800/90 z-10">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <!-- Kub qirrasi 'a' slayderi -->
+                            <div>
+                                <div class="flex justify-between items-center text-xs mb-1.5">
+                                    <span class="text-slate-300 font-medium">Kub qirrasi (<span class="text-sky-400 font-mono font-bold">a</span>):</span>
+                                    <span id="lblEdgeA" class="font-mono font-bold text-sky-400 bg-sky-400/10 px-2.5 py-0.5 rounded-lg border border-sky-400/25">4.0 sm</span>
+                                </div>
+                                <input type="range" id="sliderEdgeA" min="1" max="10" step="0.5" value="4" class="w-full">
+                                <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                                    <span>1 sm</span>
+                                    <span>5 sm</span>
+                                    <span>10 sm</span>
+                                </div>
+                            </div>
+
+                            <!-- 2D Yoyilma <-> 3D Kub animatsiya slayderi -->
+                            <div>
+                                <div class="flex justify-between items-center text-xs mb-1.5">
+                                    <span class="text-slate-300 font-medium">2D Yoyilma ↔ 3D Kubga yig'ilish:</span>
+                                    <span id="lblFold" class="font-mono font-bold text-amber-400 bg-amber-400/10 px-2.5 py-0.5 rounded-lg border border-amber-400/25">100% (3D Kub)</span>
+                                </div>
+                                <input type="range" id="sliderFold" min="0" max="100" step="1" value="100" class="w-full">
+                                <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                                    <span>0% (2D Krest yoyilma)</span>
+                                    <span>50%</span>
+                                    <span>100% (3D Kub)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- O'ng tomonda: Elementlarni Yoqish/O'chirish Paneli (4 ustun) -->
+                <div class="lg:col-span-4 glass-card rounded-3xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                                Darslik Elementlari
+                            </h2>
+                            <button onclick="resetCamera()" class="text-xs text-slate-400 hover:text-sky-400 transition">↺ Kamera</button>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3.5">3D modelda ko'rsatiladigan elementlarni yoqing yoki o'chiring:</p>
+
+                        <div class="space-y-2">
+                            <!-- 1. Yoqlar (6 ta kvadrat) -->
+                            <label class="flex items-center justify-between p-2.5 rounded-2xl bg-sky-500/10 border border-sky-400/25 cursor-pointer hover:bg-sky-500/15 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-3 h-3 rounded-full bg-sky-400 shrink-0"></span>
+                                    <div>
+                                        <div class="text-xs font-bold text-sky-300">Yoqlar (6 ta kvadrat)</div>
+                                        <div class="text-[11px] text-slate-400">O'zaro teng 6 ta kvadrat yoq</div>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="chkFaces" checked class="w-4 h-4 accent-sky-400 rounded">
+                            </label>
+
+                            <!-- 2. Uchlari (A, B, C, D, A1, B1, C1, D1) -->
+                            <label class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-800/50 border border-slate-700/60 cursor-pointer hover:bg-slate-800/80 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-3 h-3 rounded-full bg-white shrink-0"></span>
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-100">Uchlari (8 ta nuqta)</div>
+                                        <div class="text-[11px] text-slate-400">$A, B, C, D, A_1, B_1, C_1, D_1$ belgilari</div>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="chkVertices" checked class="w-4 h-4 accent-sky-400 rounded">
+                            </label>
+
+                            <!-- 3. Yoq diagonali (d = a√2) -->
+                            <label class="flex items-center justify-between p-2.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 cursor-pointer hover:bg-amber-500/15 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span>
+                                    <div>
+                                        <div class="text-xs font-bold text-amber-300">Yoq diagonali ($AC = a\sqrt{2}$)</div>
+                                        <div class="text-[11px] text-slate-400">Asos kvadratining diagonali</div>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="chkFaceDiag" checked class="w-4 h-4 accent-amber-400 rounded">
+                            </label>
+
+                            <!-- 4. Fazoviy diagonal (D = a√3) -->
+                            <label class="flex items-center justify-between p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/25 cursor-pointer hover:bg-emerald-500/15 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-3 h-3 rounded-full bg-emerald-400 shrink-0"></span>
+                                    <div>
+                                        <div class="text-xs font-bold text-emerald-300">Fazoviy diagonal ($AC_1 = a\sqrt{3}$)</div>
+                                        <div class="text-[11px] text-slate-400">Qarama-qarshi uchlarni tutashtiruvchi kesma</div>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="chkSpaceDiag" checked class="w-4 h-4 accent-emerald-400 rounded">
+                            </label>
+
+                            <!-- 5. Diagonal kesim (AA1C1C) -->
+                            <label class="flex items-center justify-between p-2.5 rounded-2xl bg-indigo-500/10 border border-indigo-400/25 cursor-pointer hover:bg-indigo-500/15 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-3 h-3 rounded-full bg-indigo-400 shrink-0"></span>
+                                    <div>
+                                        <div class="text-xs font-bold text-indigo-300">Diagonal kesim ($AA_1C_1C$)</div>
+                                        <div class="text-[11px] text-slate-400">Tomonlari $a$ va $a\sqrt{2}$ to'g'ri to'rtburchak</div>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="chkDiagSection" class="w-4 h-4 accent-indigo-400 rounded">
+                            </label>
+
+                            <!-- 6. Tashqi chizilgan sfera (R = a√3 / 2) -->
+                            <label class="flex items-center justify-between p-2.5 rounded-2xl bg-purple-500/10 border border-purple-400/25 cursor-pointer hover:bg-purple-500/15 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-3 h-3 rounded-full bg-purple-400 shrink-0"></span>
+                                    <div>
+                                        <div class="text-xs font-bold text-purple-300">Tashqi sfera ($R = \frac{a\sqrt{3}}{2}$)</div>
+                                        <div class="text-[11px] text-slate-400">Kubning 8 ta uchidan o'tuvchi sfera</div>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="chkOuterSphere" class="w-4 h-4 accent-purple-400 rounded">
+                            </label>
+
+                            <!-- 7. Ichki chizilgan sfera (r = a / 2) -->
+                            <label class="flex items-center justify-between p-2.5 rounded-2xl bg-rose-500/10 border border-rose-400/25 cursor-pointer hover:bg-rose-500/15 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-3 h-3 rounded-full bg-rose-400 shrink-0"></span>
+                                    <div>
+                                        <div class="text-xs font-bold text-rose-300">Ichki sfera ($r = \frac{a}{2}$)</div>
+                                        <div class="text-[11px] text-slate-400">6 ta yoqning markaziga urinuvchi sfera</div>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="chkInnerSphere" class="w-4 h-4 accent-rose-400 rounded">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Tezkor Eslatma -->
+                    <div class="mt-4 p-3 rounded-2xl glass-sub text-[11px] text-slate-300 leading-relaxed">
+                        <span class="text-amber-400 font-bold">Eslatma:</span> Diagonallar, kesim va sferalarni aniqroq ko'rish uchun ularni yoqqaningizda kub avtomatik yarim shaffof rejimga o'tadi.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. NAZARIYA VA 10-SINF FORMULALAR KARTOCHKALARI -->
+        <section id="formulas" class="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">10-sinf Stereometriya Darsligi</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Nazariya va Asosiy Formulalar</h2>
+                    </div>
+                    <!-- Eyler formulasi nishoni -->
+                    <div class="px-4 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 text-xs sm:text-sm text-emerald-300 font-medium">
+                        <strong>Eyler teoremasi:</strong> $V - E + F = 8 - 12 + 6 = 2$
+                    </div>
+                </div>
+
+                <!-- Qisqacha ta'rif -->
+                <div class="p-4 sm:p-5 rounded-2xl glass-sub mb-6 text-sm text-slate-300 leading-relaxed">
+                    <strong class="text-white">Kub (muntazam geksaedr)</strong> — barcha yoqlari o'zaro teng kvadratlardan iborat bo'lgan to'g'ri to'rtburchakli parallelepiped. Uning <strong>6 ta yog'i</strong>, <strong>12 ta teng qirrasi</strong> ($a$) va <strong>8 ta uchi</strong> mavjud. Har bir uchida 3 tadan o'zaro perpendikulyar qirra uchrashadi.
+                </div>
+
+                <!-- 8 ta Formula Kartochkasi -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- 1. Yoq diagonali -->
+                    <div class="p-4 rounded-2xl glass-sub border-l-4 border-l-amber-400">
+                        <div class="text-xs text-slate-400 font-medium mb-1">1. Yoq diagonali ($d$)</div>
+                        <div class="text-lg font-bold text-amber-300 my-1">$$d = a\sqrt{2}$$</div>
+                        <p class="text-[11px] text-slate-400">Pifagor teoremasi: $\sqrt{a^2 + a^2} = a\sqrt{2}$</p>
+                    </div>
+
+                    <!-- 2. Fazoviy diagonal -->
+                    <div class="p-4 rounded-2xl glass-sub border-l-4 border-l-emerald-400">
+                        <div class="text-xs text-slate-400 font-medium mb-1">2. Fazoviy diagonal ($D$)</div>
+                        <div class="text-lg font-bold text-emerald-300 my-1">$$D = a\sqrt{3}$$</div>
+                        <p class="text-[11px] text-slate-400">$\triangle AA_1C$ dan: $\sqrt{a^2 + (a\sqrt{2})^2} = a\sqrt{3}$</p>
+                    </div>
+
+                    <!-- 3. Diagonal kesim yuzi -->
+                    <div class="p-4 rounded-2xl glass-sub border-l-4 border-l-indigo-400">
+                        <div class="text-xs text-slate-400 font-medium mb-1">3. Diagonal kesim yuzi ($S_{\text{diag}}$)</div>
+                        <div class="text-lg font-bold text-indigo-300 my-1">$$S_{\text{diag}} = a^2\sqrt{2}$$</div>
+                        <p class="text-[11px] text-slate-400">$AA_1C_1C$ to'g'ri to'rtburchak: $a \cdot a\sqrt{2}$</p>
+                    </div>
+
+                    <!-- 4. Yon sirt yuzi -->
+                    <div class="p-4 rounded-2xl glass-sub border-l-4 border-l-sky-400">
+                        <div class="text-xs text-slate-400 font-medium mb-1">4. Yon sirt yuzi ($S_{\text{yon}}$)</div>
+                        <div class="text-lg font-bold text-sky-300 my-1">$$S_{\text{yon}} = 4a^2$$</div>
+                        <p class="text-[11px] text-slate-400">4 ta yon kvadrat yoq yuzlari yig'indisi</p>
+                    </div>
+
+                    <!-- 5. To'la sirt yuzi -->
+                    <div class="p-4 rounded-2xl glass-sub border-l-4 border-l-cyan-400">
+                        <div class="text-xs text-slate-400 font-medium mb-1">5. To'la sirt yuzi ($S_{\text{to'la}}$)</div>
+                        <div class="text-lg font-bold text-cyan-300 my-1">$$S_{\text{to'la}} = 6a^2$$</div>
+                        <p class="text-[11px] text-slate-400">Barcha 6 ta kvadrat yoq yuzlari yig'indisi</p>
+                    </div>
+
+                    <!-- 6. Hajmi -->
+                    <div class="p-4 rounded-2xl glass-sub border-l-4 border-l-violet-400">
+                        <div class="text-xs text-slate-400 font-medium mb-1">6. Kub hajmi ($V$)</div>
+                        <div class="text-lg font-bold text-violet-300 my-1">$$V = a^3$$</div>
+                        <p class="text-[11px] text-slate-400">$V = S_{\text{asos}} \cdot H = a^2 \cdot a = a^3$</p>
+                    </div>
+
+                    <!-- 7. Ichki chizilgan sfera radiusi -->
+                    <div class="p-4 rounded-2xl glass-sub border-l-4 border-l-rose-400">
+                        <div class="text-xs text-slate-400 font-medium mb-1">7. Ichki sfera radiusi ($r$)</div>
+                        <div class="text-lg font-bold text-rose-300 my-1">$$r = \frac{a}{2}$$</div>
+                        <p class="text-[11px] text-slate-400">Diametri kub qirrasiga teng ($2r = a$)</p>
+                    </div>
+
+                    <!-- 8. Tashqi chizilgan sfera radiusi -->
+                    <div class="p-4 rounded-2xl glass-sub border-l-4 border-l-purple-400">
+                        <div class="text-xs text-slate-400 font-medium mb-1">8. Tashqi sfera radiusi ($R$)</div>
+                        <div class="text-lg font-bold text-purple-300 my-1">$$R = \frac{a\sqrt{3}}{2}$$</div>
+                        <p class="text-[11px] text-slate-400">Diametri fazoviy diagonalga teng ($2R = D$)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. INTERAKTIV KALKULYATOR VA QADAMMA-QADAM YECHIM -->
+        <section id="calculator" class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-800">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Aniq va Taqribiy Hisob</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Interaktiv Kalkulyator va Qadamma-qadam Yechim</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Qirra uzunligi $a$ ni kiriting — barcha kattaliklar ildizli aniq shaklda va o'nlik kasrda hisoblanadi.</p>
+                    </div>
+
+                    <!-- Qirra kiritish maydoni -->
+                    <div class="flex items-center gap-3 bg-slate-950/80 p-3 rounded-2xl border border-sky-400/30">
+                        <label for="inputEdgeCalc" class="text-sm font-semibold text-slate-200 whitespace-nowrap">Kub qirrasi <span class="text-sky-400 font-mono">a =</span></label>
+                        <input type="number" id="inputEdgeCalc" min="0.1" max="1000" step="0.5" value="4"
+                            class="w-28 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sky-400 font-mono font-bold text-base focus:outline-none focus:border-sky-400">
+                        <span class="text-sm text-slate-400 font-medium">sm</span>
+                    </div>
+                </div>
+
+                <!-- 8 ta Natija va Qadamma-qadam Yechim Kartochkalari -->
+                <div id="calcResultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- JS orqali dinamik to'ldiriladi -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 10-SINF DARSLIK VA DTM DARAJASIDAGI INTERAKTIV TEST -->
+        <section id="quiz" class="py-8 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+            <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Bilimni Sinash</span>
+                        <h2 class="text-2xl font-extrabold text-white mt-1">10-sinf va DTM Darajasidagi Test (6 ta savol)</h2>
+                    </div>
+                    <div class="px-4 py-2 rounded-2xl bg-slate-950/85 border border-slate-700 text-sm font-semibold">
+                        Natija: <span id="quizScore" class="text-sky-400 font-mono font-bold">0</span> / 6
+                    </div>
+                </div>
+
+                <div id="quizContainer" class="space-y-5">
+                    <!-- JS orqali 6 ta savol yuklanadi -->
+                </div>
+
+                <div class="mt-6 pt-5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                    <p id="quizSummary" class="text-sm text-slate-400">Har bir savol uchun to'g'ri javob variantini tanlang.</p>
+                    <button onclick="resetQuiz()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold transition">
+                        ↺ Testni qayta boshlash
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-6 px-4 text-center text-xs text-slate-500 border-t border-slate-800/60">
+        Stereometriya 10 — Kub (Muntazam geksaedr) mavzusi bo'yicha 3D interaktiv o'quv laboratoriyasi.
+    </footer>
+
+    <!-- JAVASCRIPT: 3D THREE.JS ENGINE + KALKULYATOR + DTM TEST -->
+    <script>
+        // =========================================================================
+        // 1. KATEX FORMULALARNI RENDER QILISH
+        // =========================================================================
+        document.addEventListener("DOMContentLoaded", function () {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ]
+                });
+            }
+        });
+
+        // =========================================================================
+        // 2. THREE.JS 3D KUB VA 2D KRESTSIMON YOYILMA LABORATORIYASI
+        // =========================================================================
+        const container = document.getElementById('canvasContainer');
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+        let camDist = 11.5;
+        let camTheta = 0.68;
+        let camPhi = 1.08;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // Yorug'lik manbalari
+        scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+        const dirLight1 = new THREE.DirectionalLight(0x38bdf8, 1.1);
+        dirLight1.position.set(10, 16, 12);
+        scene.add(dirLight1);
+
+        const dirLight2 = new THREE.DirectionalLight(0x818cf8, 0.85);
+        dirLight2.position.set(-10, 8, -10);
+        scene.add(dirLight2);
+
+        // Koordinata tekisligi to'ri
+        const gridHelper = new THREE.GridHelper(18, 18, 0x1e293b, 0x0f172a);
+        scene.add(gridHelper);
+
+        // Dinamik 3D obyektlar guruhi
+        const cubeGroup = new THREE.Group();
+        scene.add(cubeGroup);
+
+        // Boshqaruv holatlari
+        let edgeA = 4.0;          // Kub qirrasi (1..10 sm)
+        let foldPercent = 100;    // 0% (2D krest yoyilma) .. 100% (3D kub)
+        let isWireframe = false;
+        let autoRotate = true;
+
+        // Uchlar uchun matnli sprite yaratuvchi yordamchi funksiya
+        function createLabelSprite(text, color = '#f8fafc') {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            // Orqa fon doirachasi
+            ctx.fillStyle = 'rgba(7, 11, 20, 0.85)';
+            ctx.beginPath();
+            ctx.arc(64, 64, 42, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.stroke();
+
+            // Matn
+            ctx.fillStyle = color;
+            ctx.font = 'bold 46px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 64, 66);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            const spriteMat = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+            const sprite = new THREE.Sprite(spriteMat);
+            sprite.scale.set(0.85, 0.85, 1);
+            return sprite;
+        }
+
+        // 3D Kub va uning 2D krestsimon yoyilmasini qurish
+        function rebuildCubeScene() {
+            while (cubeGroup.children.length > 0) {
+                cubeGroup.remove(cubeGroup.children[0]);
+            }
+
+            // Vizual qulaylik uchun 3D masshtab koeffitsienti (a=1..10 -> 3D o'lcham 1.4..5.2)
+            const s = 1.0 + edgeA * 0.42;
+            const half = s / 2;
+            const t = foldPercent / 100; // 0 = tekis yoyilma, 1 = yopiq kub
+            const bendAngle = (Math.PI / 2) * t; // 0 dan 90 gradusgacha bukilish
+
+            const showFaces = document.getElementById('chkFaces').checked;
+            const showVertices = document.getElementById('chkVertices').checked;
+            const showFaceDiag = document.getElementById('chkFaceDiag').checked;
+            const showSpaceDiag = document.getElementById('chkSpaceDiag').checked;
+            const showDiagSection = document.getElementById('chkDiagSection').checked;
+            const showOuterSphere = document.getElementById('chkOuterSphere').checked;
+            const showInnerSphere = document.getElementById('chkInnerSphere').checked;
+
+            // Ichki elementlar yoqilganda yoqlar shaffof bo'ladi
+            const hasInnerVisuals = isWireframe || showFaceDiag || showSpaceDiag || showDiagSection || showOuterSphere || showInnerSphere;
+
+            const faceMaterial = new THREE.MeshStandardMaterial({
+                color: 0x0284c7,
+                emissive: 0x0c4a6e,
+                emissiveIntensity: 0.35,
+                roughness: 0.3,
+                metalness: 0.15,
+                transparent: true,
+                opacity: !showFaces ? 0.0 : (isWireframe ? 0.04 : (hasInnerVisuals ? 0.24 : 0.88)),
+                side: THREE.DoubleSide,
+                depthWrite: !hasInnerVisuals && showFaces
+            });
+
+            const edgeLineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 2 });
+
+            // Kvadrat yoq va uning chegaraviy chizig'ini yaratish
+            function makeSquareFace(size) {
+                const group = new THREE.Group();
+                const geom = new THREE.PlaneGeometry(size, size);
+                geom.rotateX(-Math.PI / 2); // XZ tekislikda yotadi
+
+                const mesh = new THREE.Mesh(geom, faceMaterial);
+                group.add(mesh);
+
+                const borderPts = [
+                    new THREE.Vector3(-size / 2, 0, -size / 2),
+                    new THREE.Vector3( size / 2, 0, -size / 2),
+                    new THREE.Vector3( size / 2, 0,  size / 2),
+                    new THREE.Vector3(-size / 2, 0,  size / 2),
+                    new THREE.Vector3(-size / 2, 0, -size / 2)
+                ];
+                const border = new THREE.Line(new THREE.BufferGeometry().setFromPoints(borderPts), edgeLineMat);
+                group.add(border);
+                return group;
+            }
+
+            // 1. ASOSIY MARKAZIY YOQ (Pastki asos ABCD, y = 0 tekislikda)
+            const bottomFace = makeSquareFace(s);
+            cubeGroup.add(bottomFace);
+
+            // 2. KRESTSIMON YOYILMANING 4 TA YON YOG'I (Sharnirlar orqali 90° bukiladi)
+            // Old (+Z)
+            const frontHinge = new THREE.Group();
+            frontHinge.position.set(0, 0, half);
+            frontHinge.rotation.x = -bendAngle;
+            const frontFace = makeSquareFace(s);
+            frontFace.position.set(0, 0, half);
+            frontHinge.add(frontFace);
+            cubeGroup.add(frontHinge);
+
+            // Orqa (-Z)
+            const backHinge = new THREE.Group();
+            backHinge.position.set(0, 0, -half);
+            backHinge.rotation.x = bendAngle;
+            const backFace = makeSquareFace(s);
+            backFace.position.set(0, 0, -half);
+            backHinge.add(backFace);
+            cubeGroup.add(backHinge);
+
+            // O'ng (+X)
+            const rightHinge = new THREE.Group();
+            rightHinge.position.set(half, 0, 0);
+            rightHinge.rotation.z = bendAngle;
+            const rightFace = makeSquareFace(s);
+            rightFace.position.set(half, 0, 0);
+            rightHinge.add(rightFace);
+            cubeGroup.add(rightHinge);
+
+            // Chap (-X)
+            const leftHinge = new THREE.Group();
+            leftHinge.position.set(-half, 0, 0);
+            leftHinge.rotation.z = -bendAngle;
+            const leftFace = makeSquareFace(s);
+            leftFace.position.set(-half, 0, 0);
+            leftHinge.add(leftFace);
+            cubeGroup.add(leftHinge);
+
+            // 3. USTKI YOQ (A1B1C1D1 — oldingi yoqning tashqi qirrasiga ulangan, krestning uzun qanoti)
+            const topHinge = new THREE.Group();
+            topHinge.position.set(0, 0, s);
+            topHinge.rotation.x = -bendAngle;
+            const topFace = makeSquareFace(s);
+            topFace.position.set(0, 0, half);
+            topHinge.add(topFace);
+            frontHinge.add(topHinge);
+
+            // 4. ICHKI VA TASHQI GEOMETRIK ELEMENTLAR (Kub yopiq holatda t > 0.92 bo'lganda)
+            if (t > 0.92) {
+                // Kubning 8 ta uchi koordinatalari:
+                // Pastki asos: A(-,-,+), B(+,-,+), C(+,-,-), D(-,-,-)
+                // Ustki asos: A1(-,+,+), B1(+,+,+), C1(+,+,-), D1(-,+,-)
+                const verts = {
+                    A:  new THREE.Vector3(-half, 0,  half),
+                    B:  new THREE.Vector3( half, 0,  half),
+                    C:  new THREE.Vector3( half, 0, -half),
+                    D:  new THREE.Vector3(-half, 0, -half),
+                    A1: new THREE.Vector3(-half, s,  half),
+                    B1: new THREE.Vector3( half, s,  half),
+                    C1: new THREE.Vector3( half, s, -half),
+                    D1: new THREE.Vector3(-half, s, -half)
+                };
+
+                // A) Uchlari (8 ta nuqta va A, B, C, D, A1, B1, C1, D1 belgilari)
+                if (showVertices) {
+                    const dotGeom = new THREE.SphereGeometry(0.11, 16, 16);
+                    const dotMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+
+                    Object.entries(verts).forEach(([name, pos]) => {
+                        const dot = new THREE.Mesh(dotGeom, dotMat);
+                        dot.position.copy(pos);
+                        cubeGroup.add(dot);
+
+                        const sprite = createLabelSprite(name);
+                        // Yorliqni uchdan biroz tashqariga siljitish
+                        const offset = new THREE.Vector3(
+                            pos.x < 0 ? -0.45 : 0.45,
+                            pos.y === 0 ? -0.32 : 0.38,
+                            pos.z < 0 ? -0.45 : 0.45
+                        );
+                        sprite.position.copy(pos).add(offset);
+                        cubeGroup.add(sprite);
+                    });
+                }
+
+                // Qalin chiziq (silindr) yaratuvchi yordamchi
+                function makeThickSegment(p1, p2, colorHex, radius = 0.055) {
+                    const dist = p1.distanceTo(p2);
+                    const geom = new THREE.CylinderGeometry(radius, radius, dist, 12);
+                    const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+                    const cyl = new THREE.Mesh(geom, mat);
+                    cyl.position.copy(p1).lerp(p2, 0.5);
+                    cyl.quaternion.setFromUnitVectors(
+                        new THREE.Vector3(0, 1, 0),
+                        p2.clone().sub(p1).normalize()
+                    );
+                    return cyl;
+                }
+
+                // B) Yoq diagonali (AC = a√2 — Sariq/Amber)
+                if (showFaceDiag) {
+                    cubeGroup.add(makeThickSegment(verts.A, verts.C, 0xfbbf24, 0.06));
+                }
+
+                // C) Fazoviy diagonal (AC1 = a√3 — Yashil/Emerald)
+                if (showSpaceDiag) {
+                    cubeGroup.add(makeThickSegment(verts.A, verts.C1, 0x34d399, 0.065));
+                }
+
+                // D) Diagonal kesim (AA1C1C to'g'ri to'rtburchak — Indigo/Binafsha)
+                if (showDiagSection) {
+                    const secGeom = new THREE.BufferGeometry();
+                    const secVerts = new Float32Array([
+                        verts.A.x,  verts.A.y,  verts.A.z,
+                        verts.C.x,  verts.C.y,  verts.C.z,
+                        verts.C1.x, verts.C1.y, verts.C1.z,
+                        verts.A.x,  verts.A.y,  verts.A.z,
+                        verts.C1.x, verts.C1.y, verts.C1.z,
+                        verts.A1.x, verts.A1.y, verts.A1.z
+                    ]);
+                    secGeom.setAttribute('position', new THREE.BufferAttribute(secVerts, 3));
+                    secGeom.computeVertexNormals();
+
+                    const secMesh = new THREE.Mesh(secGeom, new THREE.MeshBasicMaterial({
+                        color: 0x818cf8,
+                        transparent: true,
+                        opacity: 0.42,
+                        side: THREE.DoubleSide,
+                        depthWrite: false
+                    }));
+                    cubeGroup.add(secMesh);
+
+                    // Kesim konturi
+                    const secPts = [verts.A, verts.C, verts.C1, verts.A1, verts.A];
+                    cubeGroup.add(new THREE.Line(
+                        new THREE.BufferGeometry().setFromPoints(secPts),
+                        new THREE.LineBasicMaterial({ color: 0xa5b4fc })
+                    ));
+                }
+
+                const center = new THREE.Vector3(0, half, 0);
+
+                // E) Tashqi chizilgan sfera (R = a√3 / 2)
+                if (showOuterSphere) {
+                    const R = (s * Math.sqrt(3)) / 2;
+                    const outerGeom = new THREE.SphereGeometry(R, 32, 24);
+                    const outerMesh = new THREE.Mesh(outerGeom, new THREE.MeshPhysicalMaterial({
+                        color: 0xc084fc,
+                        transparent: true,
+                        opacity: 0.16,
+                        roughness: 0.1,
+                        side: THREE.DoubleSide,
+                        depthWrite: false
+                    }));
+                    outerMesh.position.copy(center);
+                    cubeGroup.add(outerMesh);
+
+                    // Tashqi sfera karkas halqasi
+                    const wireSphere = new THREE.LineSegments(
+                        new THREE.WireframeGeometry(new THREE.SphereGeometry(R, 16, 12)),
+                        new THREE.LineBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.25 })
+                    );
+                    wireSphere.position.copy(center);
+                    cubeGroup.add(wireSphere);
+                }
+
+                // F) Ichki chizilgan sfera (r = a / 2)
+                if (showInnerSphere) {
+                    const r = s / 2;
+                    const innerGeom = new THREE.SphereGeometry(r, 32, 24);
+                    const innerMesh = new THREE.Mesh(innerGeom, new THREE.MeshPhysicalMaterial({
+                        color: 0xfb7185,
+                        transparent: true,
+                        opacity: 0.32,
+                        roughness: 0.15,
+                        side: THREE.DoubleSide,
+                        depthWrite: false
+                    }));
+                    innerMesh.position.copy(center);
+                    cubeGroup.add(innerMesh);
+                }
+            }
+        }
+
+        // =========================================================================
+        // 3. SLAYDERLAR VA KALKULYATOR SINXRONIZATSIYASI
+        // =========================================================================
+        const sliderEdgeA = document.getElementById('sliderEdgeA');
+        const sliderFold = document.getElementById('sliderFold');
+        const inputEdgeCalc = document.getElementById('inputEdgeCalc');
+
+        function fmt(num) {
+            return Number.isInteger(num) ? num.toString() : num.toFixed(2);
+        }
+
+        // Aniq ildizli ko'rinishni chiroyli formatlash (masalan: 4√2 yoki 2.5√3)
+        function exactRoot(coeff, rootNum) {
+            const cStr = fmt(coeff);
+            return `${cStr}√${rootNum}`;
+        }
+
+        function updateCalculator(a) {
+            if (isNaN(a) || a <= 0) a = 1;
+
+            const a2 = a * a;
+            const a3 = a * a * a;
+
+            const dVal = a * Math.SQRT2;
+            const DVal = a * Math.sqrt(3);
+            const sDiagVal = a2 * Math.SQRT2;
+            const sYonVal = 4 * a2;
+            const sTolaVal = 6 * a2;
+            const vVal = a3;
+            const rVal = a / 2;
+            const RVal = (a * Math.sqrt(3)) / 2;
+
+            const items = [
+                {
+                    title: "1. Yoq diagonali (d)",
+                    accent: "text-amber-400",
+                    exact: `${exactRoot(a, 2)} sm`,
+                    approx: `≈ ${dVal.toFixed(2)} sm`,
+                    step: `d = a√2 = ${fmt(a)} · √2 ≈ ${dVal.toFixed(2)} sm`
+                },
+                {
+                    title: "2. Fazoviy diagonal (D)",
+                    accent: "text-emerald-400",
+                    exact: `${exactRoot(a, 3)} sm`,
+                    approx: `≈ ${DVal.toFixed(2)} sm`,
+                    step: `D = a√3 = ${fmt(a)} · √3 ≈ ${DVal.toFixed(2)} sm`
+                },
+                {
+                    title: "3. Diagonal kesim yuzi",
+                    accent: "text-indigo-400",
+                    exact: `${exactRoot(a2, 2)} sm²`,
+                    approx: `≈ ${sDiagVal.toFixed(2)} sm²`,
+                    step: `S_diag = a²√2 = ${fmt(a)}² · √2 = ${fmt(a2)}√2 sm²`
+                },
+                {
+                    title: "4. Yon sirt yuzi (S_yon)",
+                    accent: "text-sky-400",
+                    exact: `${fmt(sYonVal)} sm²`,
+                    approx: `4 ta kvadrat yuzi`,
+                    step: `S_yon = 4a² = 4 · ${fmt(a)}² = 4 · ${fmt(a2)} = ${fmt(sYonVal)} sm²`
+                },
+                {
+                    title: "5. To'la sirt yuzi (S_to'la)",
+                    accent: "text-cyan-400",
+                    exact: `${fmt(sTolaVal)} sm²`,
+                    approx: `6 ta kvadrat yuzi`,
+                    step: `S_to'la = 6a² = 6 · ${fmt(a)}² = 6 · ${fmt(a2)} = ${fmt(sTolaVal)} sm²`
+                },
+                {
+                    title: "6. Kub hajmi (V)",
+                    accent: "text-violet-400",
+                    exact: `${fmt(vVal)} sm³`,
+                    approx: `a × a × a`,
+                    step: `V = a³ = ${fmt(a)}³ = ${fmt(vVal)} sm³`
+                },
+                {
+                    title: "7. Ichki sfera radiusi (r)",
+                    accent: "text-rose-400",
+                    exact: `${fmt(rVal)} sm`,
+                    approx: `r = a / 2`,
+                    step: `r = a / 2 = ${fmt(a)} / 2 = ${fmt(rVal)} sm`
+                },
+                {
+                    title: "8. Tashqi sfera radiusi (R)",
+                    accent: "text-purple-400",
+                    exact: `${fmt(rVal)}√3 sm`,
+                    approx: `≈ ${RVal.toFixed(2)} sm`,
+                    step: `R = (a√3)/2 = (${fmt(a)}√3)/2 = ${fmt(rVal)}√3 sm`
+                }
+            ];
+
+            const grid = document.getElementById('calcResultsGrid');
+            grid.innerHTML = items.map(item => `
+                <div class="p-4 rounded-2xl glass-sub flex flex-col justify-between hover:border-slate-600 transition">
+                    <div>
+                        <div class="text-xs font-semibold ${item.accent} mb-1">${item.title}</div>
+                        <div class="text-xl font-extrabold font-mono text-white">${item.exact}</div>
+                        <div class="text-xs font-mono text-slate-400 mb-3">${item.approx}</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800/80 text-[11px] font-mono text-slate-300">
+                        ${item.step}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Slayder va input sinxronizatsiyasi
+        sliderEdgeA.addEventListener('input', (e) => {
+            edgeA = parseFloat(e.target.value);
+            document.getElementById('lblEdgeA').textContent = `${edgeA.toFixed(1)} sm`;
+            inputEdgeCalc.value = edgeA;
+            rebuildCubeScene();
+            updateCalculator(edgeA);
+        });
+
+        inputEdgeCalc.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val) && val > 0) {
+                updateCalculator(val);
+                if (val >= 1 && val <= 10) {
+                    edgeA = val;
+                    sliderEdgeA.value = val;
+                    document.getElementById('lblEdgeA').textContent = `${val.toFixed(1)} sm`;
+                    rebuildCubeScene();
+                }
+            }
+        });
+
+        sliderFold.addEventListener('input', (e) => {
+            foldPercent = parseInt(e.target.value, 10);
+            let label = `${foldPercent}%`;
+            if (foldPercent === 0) label = `0% (2D Krest yoyilma)`;
+            else if (foldPercent === 100) label = `100% (3D Kub)`;
+            document.getElementById('lblFold').textContent = label;
+            rebuildCubeScene();
+        });
+
+        // Element checkboxlari o'zgarganda 3D sahnani yangilash
+        ['chkFaces', 'chkVertices', 'chkFaceDiag', 'chkSpaceDiag', 'chkDiagSection', 'chkOuterSphere', 'chkInnerSphere'].forEach(id => {
+            document.getElementById(id).addEventListener('change', () => {
+                // Ichki element yoqilganda agar kub yoyilgan bo'lsa, avtomatik 100% yig'iladi
+                if (foldPercent < 100 && id !== 'chkFaces') {
+                    foldPercent = 100;
+                    sliderFold.value = 100;
+                    document.getElementById('lblFold').textContent = `100% (3D Kub)`;
+                }
+                rebuildCubeScene();
+            });
+        });
+
+        function toggleWireframe() {
+            isWireframe = !isWireframe;
+            const btn = document.getElementById('btnToggleWire');
+            btn.textContent = isWireframe ? 'Shaffof (Wireframe): ON' : 'Shaffof (Wireframe): OFF';
+            btn.classList.toggle('bg-sky-400', isWireframe);
+            btn.classList.toggle('text-slate-950', isWireframe);
+            rebuildCubeScene();
+        }
+
+        function toggleAutoRotate() {
+            autoRotate = !autoRotate;
+            const btn = document.getElementById('btnToggleAuto');
+            btn.textContent = autoRotate ? 'Avto-aylanish: ON' : 'Avto-aylanish: OFF';
+        }
+
+        function resetCamera() {
+            camDist = 11.5;
+            camTheta = 0.68;
+            camPhi = 1.08;
+        }
+
+        // =========================================================================
+        // 4. ORBIT KAMERA VA ANIMATSIYA TSIKLI
+        // =========================================================================
+        let isDragging = false;
+        let prevPointer = { x: 0, y: 0 };
+
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            prevPointer = { x: e.clientX, y: e.clientY };
+            renderer.domElement.setPointerCapture(e.pointerId);
+        });
+
+        renderer.domElement.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - prevPointer.x;
+            const dy = e.clientY - prevPointer.y;
+            camTheta -= dx * 0.008;
+            camPhi = Math.max(0.15, Math.min(Math.PI / 2 - 0.04, camPhi - dy * 0.008));
+            prevPointer = { x: e.clientX, y: e.clientY };
+        });
+
+        renderer.domElement.addEventListener('pointerup', (e) => {
+            isDragging = false;
+            renderer.domElement.releasePointerCapture(e.pointerId);
+        });
+
+        renderer.domElement.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            camDist = Math.max(5, Math.min(24, camDist + e.deltaY * 0.008));
+        }, { passive: false });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (!isDragging && autoRotate) {
+                camTheta += 0.005;
+            }
+            const s = 1.0 + edgeA * 0.42;
+            const focusY = (foldPercent / 100) * (s * 0.45);
+
+            camera.position.x = camDist * Math.sin(camPhi) * Math.sin(camTheta);
+            camera.position.y = camDist * Math.cos(camPhi);
+            camera.position.z = camDist * Math.sin(camPhi) * Math.cos(camTheta);
+            camera.lookAt(0, focusY, 0);
+
+            renderer.render(scene, camera);
+        }
+
+        // Boshlang'ich sahna va kalkulyatorni ishga tushirish
+        rebuildCubeScene();
+        updateCalculator(edgeA);
+        window.onload = function () {
+            animate();
+        };
+
+        // =========================================================================
+        // 5. 10-SINF VA DTM DARAJASIDAGI INTERAKTIV TEST (6 TA SAVOL)
+        // =========================================================================
+        const quizQuestions = [
+            {
+                q: "1. Kubning fazoviy diagonali 6√3 sm ga teng. Uning hajmini toping.",
+                options: ["216 sm³", "108√3 sm³", "36 sm³", "64 sm³"],
+                correct: 0,
+                explanation: "Yechim: Kubning fazoviy diagonali D = a√3 = 6√3 ⇒ a = 6 sm. Hajmi: V = a³ = 6³ = 216 sm³."
+            },
+            {
+                q: "2. Kubning to'la sirt yuzi 96 sm² bo'lsa, uning diagonal kesimi yuzini toping.",
+                options: ["16 sm²", "16√2 sm²", "32√2 sm²", "24√2 sm²"],
+                correct: 1,
+                explanation: "Yechim: S_to'la = 6a² = 96 ⇒ a² = 16 ⇒ a = 4 sm. Diagonal kesim yuzi: S_diag = a²√2 = 16√2 sm²."
+            },
+            {
+                q: "3. Qirrasi 4 sm bo'lgan kubga tashqi chizilgan sferaning radiusini (R) toping.",
+                options: ["2 sm", "4√3 sm", "2√3 sm", "2√2 sm"],
+                correct: 2,
+                explanation: "Yechim: Tashqi sfera diametri kubning fazoviy diagonaliga teng: R = (a√3)/2 = (4√3)/2 = 2√3 sm."
+            },
+            {
+                q: "4. Kubning qirrasi 3 marta orttirilsa, uning hajmi va to'la sirt yuzi necha marta ortadi?",
+                options: ["Hajmi 9 marta, sirti 3 marta", "Hajmi 27 marta, sirti 9 marta", "Hajmi 27 marta, sirti 6 marta", "Ikkalasi ham 9 marta"],
+                correct: 1,
+                explanation: "Yechim: V = a³ bo'lgani uchun (3a)³ = 27a³ (27 marta); S_to'la = 6a² bo'lgani uchun 6(3a)² = 54a² = 9·(6a²) (9 marta ortadi)."
+            },
+            {
+                q: "5. Kubning yoq diagonali 5√2 sm ga teng. Kub ichiga chizilgan sfera radiusini (r) toping.",
+                options: ["5 sm", "2.5√2 sm", "2.5 sm", "5√3 sm"],
+                correct: 2,
+                explanation: "Yechim: Yoq diagonali d = a√2 = 5√2 ⇒ a = 5 sm. Ichki chizilgan sfera radiusi: r = a / 2 = 5 / 2 = 2.5 sm."
+            },
+            {
+                q: "6. ABCDA₁B₁C₁D₁ kubda A₁C fazoviy diagonal bilan ABCD asos tekisligi orasidagi burchak kosinusini toping.",
+                options: ["√2 / √3 (yoki √6 / 3)", "1 / 2", "√3 / 2", "√2 / 2"],
+                correct: 0,
+                explanation: "Yechim: A₁C diagonalning ABCD tekislikdagi proyeksiyasi AC = a√2, gipotenuza A₁C = a√3. Demak, cos(∠A₁CA) = AC / A₁C = (a√2)/(a√3) = √6 / 3."
+            }
+        ];
+
+        let selectedAnswers = new Array(quizQuestions.length).fill(null);
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((item, qIndex) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-2xl glass-sub';
+
+                let optionsHtml = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">';
+                item.options.forEach((opt, oIndex) => {
+                    const chosen = selectedAnswers[qIndex];
+                    let btnClass = 'border-slate-700/80 bg-slate-900/60 hover:bg-slate-800/90 text-slate-200';
+
+                    if (chosen !== null) {
+                        if (oIndex === item.correct) {
+                            btnClass = 'border-emerald-400 bg-emerald-500/20 text-emerald-200 font-bold';
+                        } else if (oIndex === chosen) {
+                            btnClass = 'border-rose-400 bg-rose-500/20 text-rose-200';
+                        } else {
+                            btnClass = 'opacity-45 border-slate-800 text-slate-400';
+                        }
+                    }
+
+                    optionsHtml += `
+                        <button onclick="chooseAnswer(${qIndex}, ${oIndex})" ${chosen !== null ? 'disabled' : ''}
+                            class="p-3 rounded-xl border text-left text-xs sm:text-sm transition flex items-center gap-2.5 ${btnClass}">
+                            <span class="w-6 h-6 rounded-lg bg-slate-950/80 text-sky-400 font-mono font-bold flex items-center justify-center text-xs shrink-0">
+                                ${String.fromCharCode(65 + oIndex)}
+                            </span>
+                            <span>${opt}</span>
+                        </button>
+                    `;
+                });
+                optionsHtml += '</div>';
+
+                let explanationHtml = '';
+                if (selectedAnswers[qIndex] !== null) {
+                    const isRight = selectedAnswers[qIndex] === item.correct;
+                    explanationHtml = `
+                        <div class="mt-3 p-3 rounded-xl text-xs leading-relaxed ${isRight ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-400/30' : 'bg-rose-500/10 text-rose-300 border border-rose-400/30'}">
+                            <strong>${isRight ? '✓ To\'g\'ri javob!' : '✕ Noto\'g\'ri.'}</strong> ${item.explanation}
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `<div class="font-semibold text-sm sm:text-base text-white">${item.q}</div>${optionsHtml}${explanationHtml}`;
+                container.appendChild(card);
+            });
+
+            // Ballni hisoblash
+            let score = 0;
+            let answeredCount = 0;
+            selectedAnswers.forEach((ans, idx) => {
+                if (ans !== null) {
+                    answeredCount++;
+                    if (ans === quizQuestions[idx].correct) score++;
+                }
+            });
+
+            document.getElementById('quizScore').textContent = score;
+            if (answeredCount === quizQuestions.length) {
+                document.getElementById('quizSummary').innerHTML = `<span class="text-sky-400 font-bold">Barcha savollarga javob berildi! Yakuniy natija: ${score} / 6</span>`;
+            }
+        }
+
+        function chooseAnswer(qIndex, oIndex) {
+            selectedAnswers[qIndex] = oIndex;
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            selectedAnswers = new Array(quizQuestions.length).fill(null);
+            document.getElementById('quizSummary').textContent = "Har bir savol uchun to'g'ri javob variantini tanlang.";
+            renderQuiz();
+        }
+
+        renderQuiz();
+    </script>
+</body>
+</html>
